@@ -1,0 +1,24 @@
+{
+  "id": "gitlab",
+  "name": "GitLab",
+  "status": "available",
+  "category": "DevOps",
+  "summary": "Governed GitLab repository, merge-request, and branch operations.",
+  "description": "GitLab.com and self-managed GitLab adapter implementing normalized forge snapshots and exact-head mutation receipts.",
+  "install": {"mode": "urirun-extra", "pipSpec": "urirun-connector-gitlab @ git+https://github.com/urirun-connectors/urirun-connector-gitlab.git@main"},
+  "provenance": "verified",
+  "publisher": {"name": "if-uri", "url": "https://ifuri.com", "github": "https://github.com/urirun-connectors"},
+  "docsUrl": "https://github.com/urirun-connectors/urirun-connector-gitlab",
+  "keywords": ["git", "gitlab", "merge-request", "forge"],
+  "uriSchemes": ["gitlab"],
+  "routes": [
+    "gitlab://host/auth/query/status",
+    "gitlab://host/repository/query/snapshot",
+    "gitlab://host/change-request/command/close",
+    "gitlab://host/branch/command/archive",
+    "gitlab://host/branch/command/delete",
+    "gitlab://host/branch/command/restore",
+    "gitlab://host/doctor/query/report"
+  ],
+  "adapterKinds": ["remote-http"]
+}
