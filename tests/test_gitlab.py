@@ -42,3 +42,22 @@ def test_bindings_and_manifest_cover_same_routes() -> None:
 def test_mutation_rejects_missing_idempotency() -> None:
     result = core.delete_branch("group", "repo", "fix", "a" * 40, "")
     assert result["ok"] is False
+
+
+def test_account_twin_maps_groups_and_projects(monkeypatch: Any) -> None:
+    class TwinClient:
+        def request(self, method: str, path: str, **kwargs: Any) -> tuple[int, Any, dict[str, str]]:
+            if path == "/user":
+                return 200, {"id": 1, "username": "tom", "name": "Tom"}, {}
+            if path == "/groups":
+                return 200, [{"id": 2, "full_path": "subactor", "visibility": "private"}], {}
+            if path == "/projects":
+                return 200, [{"id": 3, "path_with_namespace": "subactor/core", "default_branch": "main",
+                              "visibility": "private", "namespace": {"id": 2}, "issues_enabled": True}], {}
+            raise AssertionError(path)
+
+    monkeypatch.setattr(core, "_client", TwinClient)
+    result = core.account_query_twin()
+    assert result["ok"] and result["counts"] == {"scopes": 1, "repositories": 1}
+    assert result["twin_fact"]["twin_type"] == "forge.account"
+    assert result["mutation_attempted"] is False

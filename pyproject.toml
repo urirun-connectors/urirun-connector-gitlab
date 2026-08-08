@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "urirun-connector-gitlab"
-version = "0.1.0"
+version = "0.2.0"
 description = "GitLab URI Process connector with normalized forge receipts"
 readme = "README.md"
 requires-python = ">=3.10"

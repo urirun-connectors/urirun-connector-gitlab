@@ -11,10 +11,12 @@ from typing import Any
 import urirun
 from urirun_connector_forge import (
     ForgeHttpClient,
+    account_twin,
     operation_receipt,
     repository_identity,
     require_ref,
     require_sha,
+    twin_fact,
 )
 
 CONNECTOR_ID = "gitlab"
@@ -60,6 +62,69 @@ def auth_status() -> dict[str, Any]:
         return urirun.ok(authenticated=True, provider="gitlab", username=user.get("username", ""))
     except (RuntimeError, ValueError) as error:
         return urirun.fail(str(error), authenticated=False, provider="gitlab")
+
+
+def _pages(client: ForgeHttpClient, path: str, query: dict[str, Any], max_items: int) -> tuple[list[Any], bool, int]:
+    rows: list[Any] = []
+    page = 1
+    requests = 0
+    while len(rows) < max_items:
+        _, payload, headers = client.request("GET", path, query={**query, "page": page, "per_page": min(100, max_items - len(rows))})
+        requests += 1
+        rows.extend(payload)
+        next_page = str(headers.get("X-Next-Page") or headers.get("x-next-page") or "")
+        if not next_page:
+            return rows[:max_items], True, requests
+        page = int(next_page)
+    return rows[:max_items], False, requests
+
+
+@conn.handler("account/query/twin", isolated=True, meta={"label": "Map visible GitLab account resources"})
+def account_query_twin(max_items: int = 1000, instance_id: str = "") -> dict[str, Any]:
+    """Return a bounded, secret-free account twin; never reads repository contents."""
+    try:
+        if not 1 <= int(max_items) <= 5000:
+            raise ValueError("forge_twin_limit_invalid")
+        client = _client()
+        _, user, _ = client.request("GET", "/user")
+        groups, groups_complete, group_requests = _pages(
+            client, "/groups", {"min_access_level": 10, "order_by": "id"}, int(max_items)
+        )
+        projects, projects_complete, project_requests = _pages(
+            client, "/projects", {"membership": "true", "simple": "true", "order_by": "id"}, int(max_items)
+        )
+        api_url = os.environ.get("GITLAB_API_URL", "https://gitlab.com/api/v4")
+        binding = instance_id.strip() or urllib.parse.urlparse(api_url).netloc or "gitlab"
+        twin = account_twin(
+            provider="gitlab", instance_id=binding,
+            subject={"id": str(user.get("id", "")), "username": user.get("username", ""),
+                     "display_name": user.get("name", ""), "account_type": "user"},
+            scopes=[{
+                "id": f"group:{row.get('id')}", "name": row.get("full_path") or row.get("path", ""),
+                "kind": "group", "role": str(row.get("access_level", "member")),
+                "private": row.get("visibility") == "private", "url": row.get("web_url", ""),
+                "parent_id": f"group:{row.get('parent_id')}" if row.get("parent_id") else "",
+            } for row in groups],
+            repositories=[{
+                "id": f"project:{row.get('id')}", "full_name": row.get("path_with_namespace", ""),
+                "scope_id": f"namespace:{(row.get('namespace') or {}).get('id', '')}", "project_id": "",
+                "default_branch": row.get("default_branch") or "", "visibility": row.get("visibility", ""),
+                "archived": bool(row.get("archived")), "fork": bool(row.get("forked_from_project")),
+                "url": row.get("web_url", ""), "updated_at": row.get("last_activity_at", ""),
+                "size_bytes": int((row.get("statistics") or {}).get("repository_size") or 0),
+                "features": [name for name, enabled in {
+                    "issues": row.get("issues_enabled"), "merge_requests": row.get("merge_requests_enabled"),
+                    "wiki": row.get("wiki_enabled"), "pipelines": row.get("jobs_enabled"),
+                }.items() if enabled],
+            } for row in projects],
+            capabilities={"groups": True, "merge_requests": True, "pipelines": True,
+                          "self_managed": "gitlab.com" not in binding.lower()},
+            complete=groups_complete and projects_complete,
+            requests=1 + group_requests + project_requests,
+        )
+        return urirun.ok(**twin, twin_fact=twin_fact(twin, "gitlab://host/account/query/twin"))
+    except (RuntimeError, ValueError) as error:
+        return urirun.fail(str(error), provider="gitlab", mutation_attempted=False)
 
 
 @conn.handler("repository/query/snapshot", isolated=True, meta={"label": "GitLab repository snapshot"})
@@ -263,7 +328,7 @@ def _version() -> str:
     try:
         return version("urirun-connector-gitlab")
     except Exception:
-        return "0.1.0"
+        return "0.2.0"
 
 
 def urirun_bindings() -> dict[str, Any]:

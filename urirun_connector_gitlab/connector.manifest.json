@@ -13,6 +13,7 @@
   "uriSchemes": ["gitlab"],
   "routes": [
     "gitlab://host/auth/query/status",
+    "gitlab://host/account/query/twin",
     "gitlab://host/repository/query/snapshot",
     "gitlab://host/change-request/command/close",
     "gitlab://host/branch/command/archive",
