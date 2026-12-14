@@ -1,0 +1,10 @@
+# wellmanifest.registry/toon@1 projection=GITLAB_ROUTES_V1 schema=wellmanifest.registry/connectors/v1
+entries[8]{id,uri,source_kind,effects}:
+  gitlab://host/account/query/twin,gitlab://host/account/query/twin,connector,read
+  gitlab://host/auth/query/status,gitlab://host/auth/query/status,connector,read
+  gitlab://host/branch/command/archive,gitlab://host/branch/command/archive,connector,write
+  gitlab://host/branch/command/delete,gitlab://host/branch/command/delete,connector,write
+  gitlab://host/branch/command/restore,gitlab://host/branch/command/restore,connector,write
+  gitlab://host/change-request/command/close,gitlab://host/change-request/command/close,connector,write
+  gitlab://host/doctor/query/report,gitlab://host/doctor/query/report,connector,read
+  gitlab://host/repository/query/snapshot,gitlab://host/repository/query/snapshot,connector,read

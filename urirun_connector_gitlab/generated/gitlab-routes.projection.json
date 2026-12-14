@@ -1,0 +1,110 @@
+{
+  "authority": "catalog_only_no_execution_grant",
+  "entries": [
+    {
+      "content_sha256": "sha256:328d5d89912448beaaba1ada5bca86a2b6cdaabc5ffa8b4360c800339a8fd92a",
+      "effects": [
+        "read"
+      ],
+      "id": "gitlab://host/account/query/twin",
+      "scheme": "gitlab",
+      "source_id": "GITLAB_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_gitlab/connector.manifest.json",
+      "uri": "gitlab://host/account/query/twin"
+    },
+    {
+      "content_sha256": "sha256:328d5d89912448beaaba1ada5bca86a2b6cdaabc5ffa8b4360c800339a8fd92a",
+      "effects": [
+        "read"
+      ],
+      "id": "gitlab://host/auth/query/status",
+      "scheme": "gitlab",
+      "source_id": "GITLAB_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_gitlab/connector.manifest.json",
+      "uri": "gitlab://host/auth/query/status"
+    },
+    {
+      "content_sha256": "sha256:328d5d89912448beaaba1ada5bca86a2b6cdaabc5ffa8b4360c800339a8fd92a",
+      "effects": [
+        "write"
+      ],
+      "id": "gitlab://host/branch/command/archive",
+      "scheme": "gitlab",
+      "source_id": "GITLAB_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_gitlab/connector.manifest.json",
+      "uri": "gitlab://host/branch/command/archive"
+    },
+    {
+      "content_sha256": "sha256:328d5d89912448beaaba1ada5bca86a2b6cdaabc5ffa8b4360c800339a8fd92a",
+      "effects": [
+        "write"
+      ],
+      "id": "gitlab://host/branch/command/delete",
+      "scheme": "gitlab",
+      "source_id": "GITLAB_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_gitlab/connector.manifest.json",
+      "uri": "gitlab://host/branch/command/delete"
+    },
+    {
+      "content_sha256": "sha256:328d5d89912448beaaba1ada5bca86a2b6cdaabc5ffa8b4360c800339a8fd92a",
+      "effects": [
+        "write"
+      ],
+      "id": "gitlab://host/branch/command/restore",
+      "scheme": "gitlab",
+      "source_id": "GITLAB_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_gitlab/connector.manifest.json",
+      "uri": "gitlab://host/branch/command/restore"
+    },
+    {
+      "content_sha256": "sha256:328d5d89912448beaaba1ada5bca86a2b6cdaabc5ffa8b4360c800339a8fd92a",
+      "effects": [
+        "write"
+      ],
+      "id": "gitlab://host/change-request/command/close",
+      "scheme": "gitlab",
+      "source_id": "GITLAB_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_gitlab/connector.manifest.json",
+      "uri": "gitlab://host/change-request/command/close"
+    },
+    {
+      "content_sha256": "sha256:328d5d89912448beaaba1ada5bca86a2b6cdaabc5ffa8b4360c800339a8fd92a",
+      "effects": [
+        "read"
+      ],
+      "id": "gitlab://host/doctor/query/report",
+      "scheme": "gitlab",
+      "source_id": "GITLAB_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_gitlab/connector.manifest.json",
+      "uri": "gitlab://host/doctor/query/report"
+    },
+    {
+      "content_sha256": "sha256:328d5d89912448beaaba1ada5bca86a2b6cdaabc5ffa8b4360c800339a8fd92a",
+      "effects": [
+        "read"
+      ],
+      "id": "gitlab://host/repository/query/snapshot",
+      "scheme": "gitlab",
+      "source_id": "GITLAB_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_gitlab/connector.manifest.json",
+      "uri": "gitlab://host/repository/query/snapshot"
+    }
+  ],
+  "entry_count": 8,
+  "generated_by": "wellmanifest-registry/0.1.0",
+  "grants_execution_authority": false,
+  "projection_id": "GITLAB_ROUTES_V1",
+  "schema": "wellmanifest.registry/projection/v1",
+  "source_dsl": "urirun_connector_gitlab/connector.registry.policy",
+  "spec_sha256": "sha256:b25338592773bcb7021ece40f2e0ae855bacb58aecd0c2152f56b79a42124278",
+  "target_schema": "wellmanifest.registry/connectors/v1",
+  "ttl": null
+}
